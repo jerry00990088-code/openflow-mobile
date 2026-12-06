@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="OpenFlow mobile trading control center">
+<link rel="manifest" href="manifest.webmanifest">
+<title>OpenFlow · Mobile</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--line:#26364d;--text:#edf3fb;--muted:#91a2b9;--green:#36c98f;--red:#ff6d7a;--amber:#f4bd57;--blue:#70a8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{position:sticky;top:0;z-index:5;background:#0b1220ee;backdrop-filter:blur(14px);padding:16px 17px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:21px;font-weight:800;letter-spacing:.3px}.sub{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+.pill{border:1px solid #775c2a;color:var(--amber);border-radius:20px;padding:5px 9px;font-size:11px}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:24px;margin:5px 0 14px}h2{font-size:17px;margin:22px 0 11px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kicker{font-size:11px;color:var(--muted)}.big{font-size:24px;font-weight:750;margin-top:6px}.unit{font-size:11px;color:var(--muted)}
+.notice{background:#332919;border:1px solid #6a5128;color:#f4d49b;padding:11px 12px;border-radius:12px;font-size:12px;line-height:1.5;margin:12px 0}
+.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:4px}.tab{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:8px 12px;background:var(--panel);color:var(--muted);font-size:12px}.tab.active{background:#24416b;border-color:#4778ba;color:white}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}input,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.small{font-size:12px}
+.asset{display:flex;align-items:center;gap:10px}.coin{width:36px;height:36px;border-radius:12px;background:#263b58;display:grid;place-items:center;font-weight:800}.asset-name{font-weight:700}.tag{font-size:10px;padding:4px 7px;border-radius:8px;background:#20334a;color:#a9c8f4}.asset-card{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px}.asset-meta{text-align:right;font-size:11px;color:var(--muted)}
+button{border:0;border-radius:11px;background:#3978d4;color:white;padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer}.button-secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.button-danger{background:#542832;color:#ffc1c7}.full{width:100%;margin-top:12px}
+.check{width:20px;height:20px;accent-color:#4d9cff}
+.metric{font-size:19px;font-weight:750}.bar{height:7px;background:#26364d;border-radius:9px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--green);width:42%}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#101a2aee;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(14px);z-index:8}
+.nav{background:none;color:var(--muted);padding:7px 12px;font-size:11px}.nav.active{color:#8ebcff}.nav span{display:block;font-size:19px;margin-bottom:3px}
+.view{display:none}.view.active{display:block}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+footer{font-size:10px;color:var(--muted);line-height:1.5;margin:18px 2px}
+@media(min-width:600px){main{padding:24px}.grid.cards3{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">◈ OpenFlow</div><div class="sub">MOBILE CONTROL CENTER · v2.0</div></div><span class="pill">DEMO MODE</span></header>
+<main>
+<section id="dashboard" class="view active">
+<h1>交易總覽</h1>
+<div class="notice">原型介面｜目前沒有連接 OKX 或證券券商。以下候選商品及帳戶數字皆為示意資料，不會送出訂單。</div>
+<div class="grid">
+ <div class="card"><div class="kicker">帳戶淨值（示意）</div><div class="big" id="equityDisplay">4.50 <span class="unit">USDT</span></div></div>
+ <div class="card"><div class="kicker">總風險預算</div><div class="big" id="budgetDisplay">0.0563 <span class="unit">USDT</span></div></div>
+ <div class="card"><div class="kicker">單筆風險</div><div class="metric" id="singleDisplay">0.0113 U</div></div>
+ <div class="card"><div class="kicker">可用選取額度</div><div class="metric" id="capacityDisplay">5 個（估算）</div></div>
+</div>
+<h2>系統狀態</h2>
+<div class="card">
+ <div class="row"><span>商品掃描器</span><span class="tag">待接 API</span></div><hr>
+ <div class="row"><span>動態資金配置</span><span style="color:var(--green)">原型可運算</span></div><hr>
+ <div class="row"><span>自動交易</span><span style="color:var(--amber)">鎖定</span></div>
+</div>
+<h2>快速操作</h2><div class="grid">
+<button onclick="showView('products')">探索商品</button><button class="button-secondary" onclick="showView('risk')">資金與風控</button>
+</div>
+</section>
+
+<section id="products" class="view">
+<h1>商品推薦與選擇</h1>
+<div class="notice">候選清單為 UI 示意，非即時推薦。接入 API 後才會依成交量、價差、深度、策略訊號產生真實排名。</div>
+<div class="tabs" id="marketTabs">
+<button class="tab active" data-market="all">全部</button><button class="tab" data-market="spot">現貨</button><button class="tab" data-market="swap">USDT 永續</button><button class="tab" data-market="leveraged">槓桿代幣</button><button class="tab" data-market="etf">美股 ETF</button>
+</div>
+<label for="search">搜尋商品</label><input id="search" placeholder="例如 SOL、BTC、ETH">
+<div class="row" style="margin-top:14px"><div><div class="kicker">已選取</div><div class="metric"><span id="selectedCount">0</span> / <span id="maxSelect">5</span></div></div><span class="tag">動態上限估算</span></div>
+<div id="assetList"></div>
+<button class="full" onclick="saveSelection()">儲存選取清單</button>
+<div class="small muted" id="selectionMessage" style="margin-top:9px"></div>
+</section>
+
+<section id="risk" class="view">
+<h1>資金與風控</h1>
+<div class="card">
+<label for="equity">帳戶總淨值（USDT）</label><input id="equity" type="number" min="0" step="0.01" value="4.5">
+<label for="singleRisk">單筆風險比例（%）</label><input id="singleRisk" type="number" min="0.05" max="1" step="0.05" value="0.25">
+<label for="totalRisk">總持倉風險比例（%）</label><input id="totalRisk" type="number" min="0.1" max="3" step="0.05" value="1.25">
+<label for="riskPerAsset">假設每個商品止損損失（USDT）</label><input id="riskPerAsset" type="number" min="0.0001" step="0.0001" value="0.01">
+<button class="full" onclick="recalculate()">重新計算資金配置</button>
+</div>
+<h2>計算結果</h2>
+<div class="grid">
+ <div class="card"><div class="kicker">單筆風險額度</div><div class="big" id="singleRiskAmount">0.0113</div></div>
+ <div class="card"><div class="kicker">總風險預算</div><div class="big" id="totalRiskAmount">0.0563</div></div>
+ <div class="card"><div class="kicker">風險預算可容納數</div><div class="big" id="riskCapacity">5</div></div>
+ <div class="card"><div class="kicker">建議同時持倉上限</div><div class="big" id="positionCapacity">5</div></div>
+</div>
+<div class="notice">此為簡化估算。正式版必須使用每個商品的實際止損距離、合約面值、最小下單量、手續費、滑價及相關性重新核准。商品可選數不等於可同時開倉數。</div>
+</section>
+
+<section id="positions" class="view">
+<h1>持倉與執行</h1>
+<div class="card"><div class="row"><b>Demo 連線</b><span class="tag">未連線</span></div><p class="muted small">尚未接入 OKX API，因此不會顯示真實倉位，也不會執行下單。</p></div>
+<h2>執行安全檢查</h2>
+<div class="card small"><p>✓ 實盤下單預設關閉</p><p>✓ API Key 不應放在前端</p><p>✓ 後端需檢查總風險及重複訂單</p><p>✓ 斷線後需恢復訂單與持倉狀態</p></div>
+</section>
+
+<section id="settings" class="view">
+<h1>設定</h1>
+<div class="card">
+<div class="row"><b>執行環境</b><span class="tag">Demo only</span></div><hr>
+<div class="row"><b>保證金模式</b><span class="muted">Isolated（永續）</span></div><hr>
+<div class="row"><b>自動交易</b><span style="color:var(--amber)">未啟用</span></div><hr>
+<div class="row"><b>商品選取上限</b><span class="muted">依資金與風險估算</span></div>
+</div>
+<footer>OpenFlow Mobile PWA Prototype. 此頁面僅為前端原型，不提供即時行情或投資建議。請勿將 API Secret、密碼或交易所金鑰輸入此頁。</footer>
+</section>
+</main>
+<nav class="bottom">
+<button class="nav active" data-view="dashboard"><span>⌂</span>總覽</button>
+<button class="nav" data-view="products"><span>⌕</span>商品</button>
+<button class="nav" data-view="positions"><span>▤</span>持倉</button>
+<button class="nav" data-view="risk"><span>◈</span>風控</button>
+<button class="nav" data-view="settings"><span>⚙</span>設定</button>
+</nav>
+<script>
+const assets=[
+ {symbol:"SOL-USDT",name:"Solana",type:"swap",market:"USDT 永續",note:"示意候選"},
+ {symbol:"SUI-USDT",name:"Sui",type:"swap",market:"USDT 永續",note:"示意候選"},
+ {symbol:"XRP-USDT",name:"XRP",type:"spot",market:"現貨",note:"示意候選"},
+ {symbol:"DOGE-USDT",name:"Dogecoin",type:"swap",market:"USDT 永續",note:"示意候選"},
+ {symbol:"BTC-USDT",name:"Bitcoin",type:"spot",market:"現貨",note:"示意候選"},
+ {symbol:"ETH-USDT",name:"Ethereum",type:"spot",market:"現貨",note:"示意候選"},
+ {symbol:"BTC3L",name:"BTC 3x Long",type:"leveraged",market:"槓桿代幣",note:"需確認交易所支援"},
+ {symbol:"IBIT",name:"iShares Bitcoin Trust",type:"etf",market:"美股 ETF",note:"需證券券商 API"},
+ {symbol:"ETHA",name:"iShares Ethereum Trust",type:"etf",market:"美股 ETF",note:"需證券券商 API"}
+];
+let selected=new Set(),market="all",maxAllowed=5;
+function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.view===id));window.scrollTo(0,0)}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{market=b.dataset.market;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));renderAssets()}));
+document.getElementById("search").addEventListener("input",renderAssets);
+function recalculate(){
+ const e=Math.max(0,Number(document.getElementById("equity").value)||0),s=Math.max(0,Number(document.getElementById("singleRisk").value)||0),t=Math.max(0,Number(document.getElementById("totalRisk").value)||0),r=Math.max(.0000001,Number(document.getElementById("riskPerAsset").value)||0);
+ const single=e*s/100,total=e*t/100,cap=Math.floor(total/r);
+ maxAllowed=Math.max(0,Math.min(20,cap));
+ document.getElementById("singleRiskAmount").textContent=single.toFixed(5);
+ document.getElementById("totalRiskAmount").textContent=total.toFixed(5);
+ document.getElementById("riskCapacity").textContent=cap;
+ document.getElementById("positionCapacity").textContent=maxAllowed;
+ document.getElementById("equityDisplay").innerHTML=e.toFixed(2)+' <span class="unit">USDT</span>';
+ document.getElementById("budgetDisplay").innerHTML=total.toFixed(5)+' <span class="unit">USDT</span>';
+ document.getElementById("singleDisplay").textContent=single.toFixed(5)+" U";
+ document.getElementById("capacityDisplay").textContent=maxAllowed+" 個（估算）";
+ document.getElementById("maxSelect").textContent=maxAllowed;
+ while(selected.size>maxAllowed) selected.delete([...selected].pop());
+ document.getElementById("selectedCount").textContent=selected.size;
+ renderAssets();
+}
+function renderAssets(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=assets.filter(a=>(market==="all"||a.type===market)&&(a.symbol.toLowerCase().includes(q)||a.name.toLowerCase().includes(q)));
+ document.getElementById("assetList").innerHTML=list.map(a=>`<div class="card asset-card"><div class="asset"><div class="coin">${a.symbol.slice(0,1)}</div><div><div class="asset-name">${a.symbol}</div><div class="small muted">${a.name} · ${a.market}</div><div class="small muted">${a.note}</div></div></div><input class="check" type="checkbox" aria-label="選取 ${a.symbol}" ${selected.has(a.symbol)?"checked":""} onchange="toggleAsset('${a.symbol}')"></div>`).join("")||'<p class="muted small">沒有符合搜尋條件的商品。</p>';
+ document.getElementById("selectedCount").textContent=selected.size;
+}
+function toggleAsset(s){if(selected.has(s))selected.delete(s);else if(selected.size<maxAllowed)selected.add(s);else{alert("已達目前動態選取上限，請先調整資金配置或取消其他商品。")}renderAssets()}
+function saveSelection(){document.getElementById("selectionMessage").textContent="已在本頁暫存 "+selected.size+" 個商品："+[...selected].join(", ")+"。尚未同步到交易機器人。"}
+recalculate();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
